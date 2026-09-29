@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+.next/
+dist/
+build/
+coverage/
+backend/.coverage
+backend/htmlcov/
+*.pyc
+.env
+backend/alembic_dev.db
+backend/*.egg-info/
