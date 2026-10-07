@@ -68,3 +68,12 @@ After the subagent returned, the main agent:
 - ran `npm run build`
 
 Result: the frontend integrated cleanly without backend or docs changes.
+
+## Caveat added on review
+
+A successful `npm run build` proves the frontend type-checks and bundles; it does not prove the
+browser can reach the API. The hooks call `http://localhost:8000` directly from the browser with
+custom `x-demo-user-id` / `x-demo-tenant-id` headers (`frontend/src/lib/api.ts:36-52`), which
+triggers a CORS preflight, and `backend/app/main.py` registers no CORS middleware. "Integrated
+cleanly" therefore describes the build, not an end-to-end browser session. The integration review
+above did not include running the two servers together; doing so is the missing check.

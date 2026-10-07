@@ -121,6 +121,8 @@ Reviewer focus areas:
 
 Junior reviewer might miss: allowing platform users into tenant context is useful, but dangerous if later write paths start inheriting that access accidentally.
 
+State in this snapshot: one write path already does. `IntegrationService._require_integration_write` returns early for `PLATFORM_ADMIN` (`backend/app/services/integration_service.py:96-99`), so a platform admin with no membership can queue, retry and process jobs in any tenant, while employee writes still require a tenant role. See `docs/architecture/auth-and-permissions.md`.
+
 ### Slice 3: Employee CRUD with explicit tenant-safe references
 
 Purpose: build the first real end-to-end HRIS flow.
@@ -160,6 +162,8 @@ Reviewer focus areas:
 
 Junior reviewer might miss: “self review” means both the cycle state and the actor-to-employee link must be valid, not just the route path.
 
+State in this snapshot: only self review is implemented. Goals, feedback requests, calibration sessions and manager/peer assignments are modelled and seeded but have no service or route.
+
 ### Slice 5: Integration ops and worker seam
 
 Purpose: build queue/retry/process flows with explicit job state transitions.
@@ -180,6 +184,8 @@ Reviewer focus areas:
 
 Junior reviewer might miss: worker-style logic belongs in the processor even if the first caller is still an HTTP route.
 
+State in this snapshot: the processor selects jobs without a lock and `RETRY_REQUIRED` jobs are reprocessed on every call with no attempt ceiling (`backend/app/repositories/integration_repository.py:46-56`).
+
 ### Slice 6: Demo data, tests, migrations, and teaching docs
 
 Purpose: make the system runnable, inspectable, and teachable.
@@ -199,3 +205,5 @@ Reviewer focus areas:
 - whether seed data actually exercises the intended roles and tenant boundaries
 - whether tests prove the highest-risk failures
 - whether docs point to real code instead of generic patterns
+
+State in this snapshot: the seed script rebuilds tables from the ORM models (`backend/app/seed.py:69-74`) and the tests use SQLite `create_all`, so nothing exercises the Alembic migration. Seven route-level tests exist; their gaps are listed in `docs/learning/testing-rationale.md`.
